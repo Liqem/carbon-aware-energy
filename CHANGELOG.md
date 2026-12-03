@@ -41,6 +41,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Manual deploy workflow using OpenID Connect, with a smoke test.
 - ADR 0008 and `docs/deployment.md` (setup, cost, monitoring, removal).
 ### Changed
+- README rewritten for a two minute read: screenshots, architecture diagram, results table, limitations and a How I used AI section. Added `npm run screenshots` in `e2e/`.
 - Azure deployment was attempted and stopped: the student subscription's region limits and the refused free SQL offer meant no live demo. The README, ADR 0008 and the deployment guide now say so plainly, and the Bicep location is no longer assumed to be UK South.
 
 ### Fixed
