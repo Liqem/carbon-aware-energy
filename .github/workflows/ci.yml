@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (build and test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect solution
+        id: detect
+        run: |
+          if ls *.sln *.slnx >/dev/null 2>&1; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-dotnet@v4
+        if: steps.detect.outputs.found == 'true'
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        if: steps.detect.outputs.found == 'true'
+        run: dotnet test --configuration Release --collect:"XPlat Code Coverage"
+      - name: No backend yet
+        if: steps.detect.outputs.found == 'false'
+        run: echo "No solution file yet, skipping."
+
+  frontend:
+    name: Frontend (build and test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect Angular app
+        id: detect
+        run: |
+          if [ -f web/package.json ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.detect.outputs.found == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install, build, test
+        if: steps.detect.outputs.found == 'true'
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npm test -- --watch=false --browsers=ChromeHeadless
+      - name: No frontend yet
+        if: steps.detect.outputs.found == 'false'
+        run: echo "No Angular app yet, skipping."
