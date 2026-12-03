@@ -8,6 +8,7 @@
     "db:reset": "node scripts/reset-db.mjs",
     "test": "playwright test",
     "perf": "playwright test -c playwright.perf.config.ts",
+    "screenshots": "npm run db:reset && npm run web:copy && playwright test -c playwright.screens.config.ts",
     "e2e": "npm run db:reset && npm run web:copy && playwright test"
   },
   "devDependencies": {

@@ -50,3 +50,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The scrollable forecast table could not be reached with a keyboard. It is now a focusable, labelled region.
 - API tests no longer depend on what is in the project's `wwwroot` (they run in Production, like the deployed app).- Missing required query values (`regionId`, `durationMinutes`) now return 400 instead of being treated as 0.
 - Ingestion no longer fails on a second run when the API's first national period starts before the requested window.
+
