@@ -1,4 +1,4 @@
-# Carbon-Aware Energy
+﻿# Carbon-Aware Energy
 
 A web app that shows when electricity in each Great Britain region is greenest, recommends the best time to run appliances or charge an electric car, and measures how accurate the carbon forecasts were.
 
@@ -34,8 +34,12 @@ Invoke-RestMethod -Method Post http://localhost:5000/api/ingest -Headers @{ "X-A
 | `GET /api/regions` | The 18 regions |
 | `GET /api/regions/{id}/forecast?hours=24` | Latest stored forecast, up to 48 hours |
 | `GET /api/recommendations?regionId=13&durationMinutes=120&powerKw=7` | Greenest window, with CO2 saved if power is given |
+| `GET /api/accuracy/national?days=7` | Provider forecast error vs actual, and our stored forecasts by lead time |
+| `GET /api/accuracy/revisions?regionId=13&days=7` | How much earlier regional forecasts later changed (not accuracy) |
 | `POST /api/ingest` | Fetch and store the latest forecasts (needs `X-Api-Key`) |
 | `GET /health` | Database health |
+
+To collect data automatically while the API runs, set `$env:Ingestion__BackgroundIntervalMinutes = "30"`. It is off by default. Per-lead-time accuracy needs days of half-hourly data before it means much, and the page says "No data yet" until then.
 
 ## Running the web app locally
 

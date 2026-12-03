@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to this project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -24,6 +24,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Accessible hand-drawn SVG chart with text summary, tooltips and data table.
 - ADR 0005 (front end approach).
 - CI frontend job runs formatting check, production build and tests with coverage.
+- Accuracy API: `GET /api/accuracy/national` and `GET /api/accuracy/revisions`, with `AccuracyCalculator` and `AccuracyReader`.
+- Accuracy page in the Angular app, with sample counts, low-sample warnings and "No data yet" for empty buckets.
+- Optional background ingestion (`Ingestion:BackgroundIntervalMinutes`) and a 7 day national actuals look-back.
+- ADR 0006 (accuracy API and page).
 
 ### Fixed
 - Missing required query values (`regionId`, `durationMinutes`) now return 400 instead of being treated as 0.
