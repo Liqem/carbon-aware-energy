@@ -41,6 +41,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Manual deploy workflow using OpenID Connect, with a smoke test.
 - ADR 0008 and `docs/deployment.md` (setup, cost, monitoring, removal).
 ### Changed
+- README rewritten for a two minute read: screenshots, architecture diagram, results table, limitations and a How I used AI section. Added `npm run screenshots` in `e2e/`.
 - Azure deployment was attempted and stopped: the student subscription's region limits and the refused free SQL offer meant no live demo. The README, ADR 0008 and the deployment guide now say so plainly, and the Bicep location is no longer assumed to be UK South.
 
 ### Fixed
@@ -50,3 +51,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The scrollable forecast table could not be reached with a keyboard. It is now a focusable, labelled region.
 - API tests no longer depend on what is in the project's `wwwroot` (they run in Production, like the deployed app).- Missing required query values (`regionId`, `durationMinutes`) now return 400 instead of being treated as 0.
 - Ingestion no longer fails on a second run when the API's first national period starts before the requested window.
+
