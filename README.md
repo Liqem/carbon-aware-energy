@@ -62,6 +62,10 @@ Open http://localhost:4200. The dev server forwards `/api` requests to the API t
 | Dashboard | Pick a region, see the current carbon intensity and a 48 hour forecast chart |
 | Planner | Choose an appliance or EV charge and a deadline, get the greenest start time and the CO2 saved |
 
+## Deploying to Azure
+
+The app is designed to run on Azure's free tiers with no stored secrets: a free App Service plan, the Azure SQL free offer, and an Azure Functions timer that fetches new forecasts every 6 hours. See [docs/deployment.md](docs/deployment.md) for the steps, the cost table and how to remove everything, and [ADR 0008](docs/adr/0008-azure-deployment.md) for why ingestion is every 6 hours rather than every 30 minutes.
+
 ## Running the tests (so far)
 
 You need the .NET 10 SDK and a local SQL Server (the tests create and delete their own throwaway databases). By default they connect to `localhost\SQLEXPRESS` with Windows authentication. To use another server, set `CARBONAWARE_TEST_SQL` to a connection string without a database name.
@@ -80,6 +84,10 @@ npm test -- --no-watch
 ## Licence
 
 [MIT](LICENSE)
+
+## Deploying to Azure
+
+The app is designed to run on Azure's free tiers with no stored secrets: a free App Service plan, the Azure SQL free offer, and an Azure Functions timer that fetches new forecasts every 6 hours. See [docs/deployment.md](docs/deployment.md) for the steps, the cost table and how to remove everything, and [ADR 0008](docs/adr/0008-azure-deployment.md) for why ingestion is every 6 hours rather than every 30 minutes.
 
 ## Running the tests
 

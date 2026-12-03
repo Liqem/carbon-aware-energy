@@ -36,7 +36,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CI job for end-to-end tests and Lighthouse, and a coverage summary job.
 - ADR 0007 and `docs/testing-strategy.md`.
 
+- Azure Functions timer (`src/CarbonAware.Functions`) that runs ingestion on a schedule (default every 6 hours) using the same ingestion code as the API.
+- Bicep infrastructure (`infra/main.bicep`): free App Service plan, Azure SQL free offer set to auto-pause, Flex Consumption function app, managed identities and no stored secrets. Compiled and linted in CI.
+- Manual deploy workflow using OpenID Connect, with a smoke test.
+- ADR 0008 and `docs/deployment.md` (setup, cost, monitoring, removal).
 ### Fixed
+- Coverage tool counted some files more than once because Coverlet reports name files relative to different roots. It now resolves full paths (see docs/metrics.md).
 - Accuracy page layout shifted up to 0.63 while loading. Sections now appear together, old figures stay while refreshing, and the footer starts below the first screen.
 - White text on the orange "high" band failed the colour contrast standard. It now uses dark text.
 - The scrollable forecast table could not be reached with a keyboard. It is now a focusable, labelled region.
