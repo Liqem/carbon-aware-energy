@@ -15,5 +15,6 @@ function run(args) {
 }
 
 run(['tool', 'restore']);
+run(['restore', 'src/CarbonAware.Infrastructure']); // the EF tools build the project but do not restore packages
 run(['ef', 'database', 'drop', '--force', '--project', 'src/CarbonAware.Infrastructure']);
 run(['ef', 'database', 'update', '--project', 'src/CarbonAware.Infrastructure']);
