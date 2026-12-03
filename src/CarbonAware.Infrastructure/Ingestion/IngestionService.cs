@@ -12,13 +12,13 @@ public sealed record IngestionResult(DateTimeOffset Slot, int SnapshotsAdded, in
 /// Fetches the latest forecasts and stores them. Designed to be run every half hour and to be
 /// safe to run more often, or twice by mistake.
 /// </summary>
-public sealed class IngestionService(INesoClient neso, CarbonDbContext db, TimeProvider clock)
+public sealed class IngestionService(INesoClient neso, CarbonDbContext db, TimeProvider clock) : IIngestionRunner
 {
-    // The national series is re-read over this window so actuals published late get filled in.
-    private static readonly TimeSpan NationalLookBack = TimeSpan.FromHours(48);
+    // The national series is re-read over this window so actuals published late get filled in, and so a
+    // fresh database has a week of history for the accuracy page straight away. The API allows up to 14 days.
+    private static readonly TimeSpan NationalLookBack = TimeSpan.FromDays(7);
 
-    /// <summary>Runs one ingestion pass for the current half-hour slot.</summary>
-    /// <param name="ct">Cancellation token.</param>
+    /// <inheritdoc />
     public async Task<IngestionResult> RunAsync(CancellationToken ct = default)
     {
         var now = clock.GetUtcNow();

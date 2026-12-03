@@ -26,6 +26,8 @@ public static class ServiceCollectionExtensions
         });
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IngestionService>();
+        services.AddScoped<IIngestionRunner>(sp => sp.GetRequiredService<IngestionService>());
+        services.AddScoped<AccuracyReader>();
         services.AddScoped<ForecastReader>();
         return services;
     }
