@@ -28,7 +28,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Accuracy page in the Angular app, with sample counts, low-sample warnings and "No data yet" for empty buckets.
 - Optional background ingestion (`Ingestion:BackgroundIntervalMinutes`) and a 7 day national actuals look-back.
 - ADR 0006 (accuracy API and page).
+- The API serves the built Angular app (single origin) with fallback to `index.html` for client routes.
+- `Neso:BaseUrl` setting so end-to-end tests can use a local NESO stub.
+- Playwright end-to-end tests (`e2e/`), including axe accessibility checks and a layout stability check.
+- Lighthouse page-load measurement (`npm run perf`) with median of 3 runs.
+- `tools/coverage`: line coverage summary and README badge files, published to a `badges` branch from `main`.
+- CI job for end-to-end tests and Lighthouse, and a coverage summary job.
+- ADR 0007 and `docs/testing-strategy.md`.
 
 ### Fixed
-- Missing required query values (`regionId`, `durationMinutes`) now return 400 instead of being treated as 0.
+- Accuracy page layout shifted up to 0.63 while loading. Sections now appear together, old figures stay while refreshing, and the footer starts below the first screen.
+- White text on the orange "high" band failed the colour contrast standard. It now uses dark text.
+- The scrollable forecast table could not be reached with a keyboard. It is now a focusable, labelled region.
+- API tests no longer depend on what is in the project's `wwwroot` (they run in Production, like the deployed app).- Missing required query values (`regionId`, `durationMinutes`) now return 400 instead of being treated as 0.
 - Ingestion no longer fails on a second run when the API's first national period starts before the requested window.
