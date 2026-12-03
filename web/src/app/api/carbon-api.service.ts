@@ -1,7 +1,14 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Forecast, Recommendation, RecommendationRequest, Region } from './models';
+import {
+  Forecast,
+  NationalAccuracy,
+  Recommendation,
+  RecommendationRequest,
+  Region,
+  RevisionAccuracy,
+} from './models';
 
 /**
  * The only place that knows the API's URLs. Components depend on this class, so tests can replace
@@ -46,5 +53,20 @@ export class CarbonApiService {
       params = params.set('deadlineUtc', request.deadlineUtc);
     }
     return this.http.get<Recommendation>('/api/recommendations', { params });
+  }
+
+  /**
+   * Forecast error for Great Britain over the last `days` days (1 to 14).
+   * Sample sizes of 0 mean no data yet, not perfect accuracy.
+   */
+  getNationalAccuracy(days: number): Observable<NationalAccuracy> {
+    const params = new HttpParams().set('days', days);
+    return this.http.get<NationalAccuracy>('/api/accuracy/national', { params });
+  }
+
+  /** How much a region's forecasts changed as the period approached, over the last `days` days. */
+  getRevisions(regionId: number, days: number): Observable<RevisionAccuracy> {
+    const params = new HttpParams().set('regionId', regionId).set('days', days);
+    return this.http.get<RevisionAccuracy>('/api/accuracy/revisions', { params });
   }
 }

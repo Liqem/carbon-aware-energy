@@ -36,6 +36,23 @@ describe('CarbonApiService', () => {
     req.flush({ regionId: 13, forecastIssuedAt: '2026-12-03T12:00:00Z', points: [] });
   });
 
+  it('asks for national accuracy over a number of days', () => {
+    service.getNationalAccuracy(7).subscribe();
+
+    const req = http.expectOne((r) => r.url === '/api/accuracy/national');
+    expect(req.request.params.get('days')).toBe('7');
+    req.flush({});
+  });
+
+  it('asks for a region revisions over a number of days', () => {
+    service.getRevisions(13, 14).subscribe();
+
+    const req = http.expectOne((r) => r.url === '/api/accuracy/revisions');
+    expect(req.request.params.get('regionId')).toBe('13');
+    expect(req.request.params.get('days')).toBe('14');
+    req.flush({});
+  });
+
   it('sends only the recommendation parameters that were supplied', () => {
     service.getRecommendation({ regionId: 13, durationMinutes: 120 }).subscribe();
 

@@ -15,7 +15,19 @@ describe('App', () => {
       (a) => a.textContent?.trim(),
     );
 
-    expect(links).toEqual(['Dashboard', 'Planner']);
+    expect(links).toEqual(['Dashboard', 'Planner', 'Accuracy']);
+  });
+
+  it('has no stray text between the navigation links', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const nav = (fixture.nativeElement as HTMLElement).querySelector('nav') as HTMLElement;
+
+    // Found in the browser, invisible to a test that only reads each link: a leftover escape sequence.
+    const linkText = Array.from(nav.querySelectorAll('a'))
+      .map((a) => a.textContent?.trim())
+      .join('');
+    expect(nav.textContent?.trim()).toBe(linkText);
   });
 
   it('credits the data source', async () => {

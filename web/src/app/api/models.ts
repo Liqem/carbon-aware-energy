@@ -46,3 +46,41 @@ export interface Recommendation {
   energyKwh: number | null;
   gramsCo2Saved: number | null;
 }
+
+/** Error figures for one group of forecasts. Null metrics mean "no data", which is not the same as zero error. */
+export interface AccuracySummary {
+  /** How many forecast and reference pairs the figures are based on. */
+  sampleSize: number;
+  /** Average size of the error in grams of CO2 per kWh. */
+  meanAbsoluteErrorGco2PerKwh: number | null;
+  /** Average error as a percentage of the reference value. */
+  meanAbsolutePercentError: number | null;
+}
+
+/** Error figures for forecasts made a certain time ahead. */
+export interface AccuracyBucket extends AccuracySummary {
+  /** Readable range, such as "3-6 h". */
+  label: string;
+  fromLeadMinutes: number;
+  toLeadMinutes: number;
+}
+
+/** Forecast accuracy for Great Britain as a whole. */
+export interface NationalAccuracy {
+  days: number;
+  from: string;
+  to: string;
+  /** The data provider's own forecast against actuals: one overall figure with no lead time. */
+  publishedForecast: AccuracySummary;
+  /** Our stored forecasts against actuals, by how far ahead they were made. */
+  byLeadTime: AccuracyBucket[];
+}
+
+/** How much a region's forecasts moved as the period got closer. Not accuracy: regions have no measured values. */
+export interface RevisionAccuracy {
+  regionId: number;
+  days: number;
+  from: string;
+  to: string;
+  byLeadTime: AccuracyBucket[];
+}
