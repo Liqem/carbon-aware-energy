@@ -1,17 +1,18 @@
-# Project metrics
+﻿# Project metrics
 
 Real numbers only. Each row says when and how it was measured. Nothing here is estimated.
 
 | Metric | Value | Measured | How |
 | --- | --- | --- | --- |
-| Automated tests, back end | 49 | End of M2 | `dotnet test` (19 domain, 10 infrastructure, 20 API) |
-| Automated tests, front end | 40 | End of M3 | `npm test` in `web/` (Vitest) |
-| Line coverage, back end (migrations and test helpers excluded) | 92.9% (408 of 439 lines) | End of M2 | Coverlet, all test projects merged |
-| Line coverage, front end | 95.9% (281 of 293 lines) | End of M3 | `npm test -- --no-watch --coverage` (V8) |
-| Initial JavaScript and CSS, production build | 274.46 kB raw, 75.25 kB transferred (compressed) | End of M3 | `ng build`, "Initial total" line |
+| Automated tests, back end | 89 | End of M4 | `dotnet test` (37 domain, 20 infrastructure, 32 API) |
+| Automated tests, front end | 52 | End of M4 | `npm test` in `web/` (Vitest) |
+| Line coverage, back end (migrations and test helpers excluded) | 94.8% (583 of 615 lines) | End of M4 | Coverlet, all test projects merged |
+| Line coverage, front end | 94.9% (413 of 435 lines) | End of M4 | `npm test -- --no-watch --coverage` (V8) |
+| Initial JavaScript and CSS, production build | 274.74 kB raw, 75.23 kB transferred (compressed) | End of M4 | `ng build`, "Initial total" line |
 | Rows stored per ingestion run | 1,746 regional forecasts | 2026-12-03 | Live run, 18 regions by 97 periods |
 | Ingestion run time | about 3 seconds | 2026-12-03 | Live run against the real API and local SQL Server Express |
-| National forecast error (MAE, MAPE) | not yet measured | | Needs several days of stored data (M4) |
+| Provider forecast error vs actual, GB national | 10.6 gCO2/kWh mean absolute error, 7.6% mean absolute percent error, over 335 half hours (7 days) | 2026-12-03 19:39 | `GET /api/accuracy/national?days=7` against the live API |
+| Forecast error by lead time | not yet quoted | | Only 3 samples in the 0-1 h bucket so far, other buckets empty. Needs days of half-hourly ingestion (scheduler, M6) |
 | Page load time | not yet measured | | Needs Lighthouse (M5) |
 
 ## History
@@ -21,6 +22,7 @@ Real numbers only. Each row says when and how it was measured. Nothing here is e
 | M1 | 18 | 90.1% back end (192 of 213) |
 | M2 | 49 | 92.9% back end (408 of 439) |
 | M3 | 89 (49 back end, 40 front end) | 92.9% back end, 95.9% front end |
+| M4 | 141 (89 back end, 52 front end) | 94.8% back end, 94.9% front end |
 
 ## How to reproduce
 

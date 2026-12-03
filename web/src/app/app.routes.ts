@@ -13,5 +13,10 @@ export const routes: Routes = [
     title: 'Planner',
     loadComponent: () => import('./planner/planner').then((m) => m.Planner),
   },
+  {
+    path: 'accuracy',
+    title: 'Accuracy',
+    loadComponent: () => import('./accuracy/accuracy').then((m) => m.Accuracy),
+  },
   { path: '**', redirectTo: '' },
 ];

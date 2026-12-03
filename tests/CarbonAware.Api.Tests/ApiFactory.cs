@@ -12,7 +12,8 @@ namespace CarbonAware.Api.Tests;
 /// Boots the real API in memory against a throwaway SQL Server database, with the clock and the
 /// NESO client replaced by fakes. Everything between HTTP and SQL is the production code.
 /// </summary>
-public sealed class ApiFactory(SqlServerFixture db, string? ingestApiKey = "test-key") : WebApplicationFactory<Program>
+public sealed class ApiFactory(SqlServerFixture db, string? ingestApiKey = "test-key", int? backgroundIntervalMinutes = null)
+    : WebApplicationFactory<Program>
 {
     /// <summary>Fixed "now" so recommendations are deterministic.</summary>
     public FakeTimeProvider Clock { get; } = new(DateTimeOffset.Parse("2026-12-03T12:10:00Z"));
@@ -26,6 +27,11 @@ public sealed class ApiFactory(SqlServerFixture db, string? ingestApiKey = "test
         if (ingestApiKey is not null)
         {
             builder.UseSetting("Ingestion:ApiKey", ingestApiKey);
+        }
+
+        if (backgroundIntervalMinutes is not null)
+        {
+            builder.UseSetting("Ingestion:BackgroundIntervalMinutes", backgroundIntervalMinutes.Value.ToString());
         }
 
         builder.ConfigureServices(services =>
