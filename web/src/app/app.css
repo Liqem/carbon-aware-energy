@@ -1,4 +1,4 @@
-header {
+﻿header {
   background: var(--header-bg);
   color: #fff;
 }
@@ -41,6 +41,12 @@ nav a.active {
   font-weight: 600;
 }
 main {
+  /*
+   * Tall enough that the footer starts below the visible screen. If it started right under a short
+   * loading message it would jump down when the content arrived, which Lighthouse scored as layout shift.
+   */
+  min-height: 100vh;
+  align-content: start;
   display: grid;
   gap: 1rem;
   padding-top: 1.25rem;

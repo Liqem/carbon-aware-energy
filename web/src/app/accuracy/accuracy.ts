@@ -1,5 +1,12 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+﻿import { DatePipe, DecimalPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CarbonApiService } from '../api/carbon-api.service';
 import { NationalAccuracy, Region, RevisionAccuracy } from '../api/models';
@@ -39,6 +46,28 @@ export class Accuracy {
   protected readonly revisions = signal<RevisionAccuracy | null>(null);
   protected readonly revisionStatus = signal<Status>('loading');
   protected readonly revisionError = signal('');
+
+  /** What each section shows. While refreshing, the figures already on screen stay until the new ones arrive. */
+  protected readonly nationalView = computed(() =>
+    this.nationalStatus() === 'loading' && this.national() !== null
+      ? 'ready'
+      : this.nationalStatus(),
+  );
+  protected readonly revisionView = computed(() =>
+    this.revisionStatus() === 'loading' && this.revisions() !== null
+      ? 'ready'
+      : this.revisionStatus(),
+  );
+  /**
+   * True until each view has loaded once. The sections are held back until then, so they appear
+   * together instead of pushing each other down the page as each request finishes. After the first
+   * load, changing the period updates in place and keeps the old figures on screen.
+   */
+  protected readonly firstLoad = computed(
+    () =>
+      (this.national() === null && this.nationalStatus() === 'loading') ||
+      (this.revisions() === null && this.revisionStatus() === 'loading'),
+  );
 
   constructor() {
     this.api

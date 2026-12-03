@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+﻿import { TestBed } from '@angular/core/testing';
 import { ForecastChart } from './forecast-chart';
 
 const points = Array.from({ length: 6 }, (_, i) => ({
@@ -15,6 +15,16 @@ describe('ForecastChart', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('lets keyboard users scroll the data table', () => {
+    // A scrollable area that cannot take focus is unusable without a mouse (axe rule scrollable-region-focusable).
+    const region = create().querySelector('details [role=region]') as HTMLElement;
+
+    expect(region).not.toBeNull();
+    expect(region.getAttribute('tabindex')).toBe('0');
+    expect(region.getAttribute('aria-label')).toBeTruthy();
+    expect(region.querySelector('table')).not.toBeNull();
+  });
 
   it('draws one bar per forecast period', () => {
     expect(create().querySelectorAll('rect.bar').length).toBe(6);
