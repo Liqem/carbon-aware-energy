@@ -12,6 +12,23 @@ jobs:
   backend:
     name: Backend (build and test)
     runs-on: ubuntu-latest
+    # Integration tests run against real SQL Server, the same engine as production (ADR 0001).
+    # This password belongs to a throwaway container that exists only for the length of the job.
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Ci-only-Passw0rd!"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci-only-Passw0rd!' -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CARBONAWARE_TEST_SQL: "Server=localhost,1433;User Id=sa;Password=Ci-only-Passw0rd!;TrustServerCertificate=True"
     steps:
       - uses: actions/checkout@v4
       - name: Detect solution
@@ -24,7 +41,13 @@ jobs:
           dotnet-version: 10.0.x
       - name: Test
         if: steps.detect.outputs.found == 'true'
-        run: dotnet test --configuration Release --collect:"XPlat Code Coverage"
+        run: dotnet test --configuration Release --collect:"XPlat Code Coverage" --results-directory artifacts/test-results
+      - name: Upload coverage reports
+        if: steps.detect.outputs.found == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: artifacts/test-results/**/coverage.cobertura.xml
       - name: No backend yet
         if: steps.detect.outputs.found == 'false'
         run: echo "No solution file yet, skipping."
