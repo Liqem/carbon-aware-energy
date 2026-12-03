@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CarbonAware.Infrastructure\CarbonAware.Infrastructure.csproj" />
+    <ProjectReference Include="..\CarbonAware.TestSupport\CarbonAware.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

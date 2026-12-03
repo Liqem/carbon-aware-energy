@@ -1,10 +1,13 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/CarbonAware.Api/CarbonAware.Api.csproj" />
     <Project Path="src/CarbonAware.Domain/CarbonAware.Domain.csproj" />
     <Project Path="src/CarbonAware.Infrastructure/CarbonAware.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/CarbonAware.Api.Tests/CarbonAware.Api.Tests.csproj" />
     <Project Path="tests/CarbonAware.Domain.Tests/CarbonAware.Domain.Tests.csproj" />
     <Project Path="tests/CarbonAware.Infrastructure.Tests/CarbonAware.Infrastructure.Tests.csproj" />
+    <Project Path="tests/CarbonAware.TestSupport/CarbonAware.TestSupport.csproj" />
   </Folder>
 </Solution>

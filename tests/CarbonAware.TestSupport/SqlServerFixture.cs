@@ -2,7 +2,7 @@ using CarbonAware.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-namespace CarbonAware.Infrastructure.Tests;
+namespace CarbonAware.TestSupport;
 
 /// <summary>
 /// Gives each test class its own throwaway SQL Server database, created through the real
@@ -13,6 +13,9 @@ public sealed class SqlServerFixture : IAsyncLifetime
 {
     private readonly string _databaseName = $"CarbonAwareTests_{Guid.NewGuid():N}";
     private string _connectionString = "";
+
+    /// <summary>Connection string for this fixture's throwaway database, for pointing the API at it.</summary>
+    public string ConnectionString => _connectionString;
 
     public async Task InitializeAsync()
     {

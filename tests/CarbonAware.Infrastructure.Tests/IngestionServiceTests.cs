@@ -1,6 +1,7 @@
 using CarbonAware.Infrastructure.Ingestion;
 using CarbonAware.Infrastructure.Neso;
 using CarbonAware.Infrastructure.Persistence;
+using CarbonAware.TestSupport;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 
@@ -127,17 +128,5 @@ public class IngestionServiceTests : IClassFixture<SqlServerFixture>, IAsyncLife
         return (from p in Enumerable.Range(0, periods)
                 from r in regions
                 select new RegionalForecastPoint(r, first.AddMinutes(30 * p), 100 + r + p, "moderate")).ToList();
-    }
-
-    private sealed class FakeNesoClient : INesoClient
-    {
-        public List<RegionalForecastPoint> Regional { get; set; } = [];
-        public List<NationalPoint> National { get; set; } = [];
-
-        public Task<IReadOnlyList<RegionalForecastPoint>> GetRegionalForecastsAsync(DateTimeOffset from, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<RegionalForecastPoint>>(Regional);
-
-        public Task<IReadOnlyList<NationalPoint>> GetNationalAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<NationalPoint>>(National);
     }
 }
