@@ -47,7 +47,7 @@ cd e2e; npm ci; npx playwright install chromium
 npm run test:stub
 npm run e2e      # recreates the CarbonAwareE2E database, copies the built app, runs Playwright
 npm run perf     # Lighthouse, writes e2e/perf-results/
-cd ..; node --test tools/coverage/
+cd ..; node --test "tools/coverage/*.test.mjs"
 ```
 
 `E2E_SQL` overrides the connection string (the default is local SQL Server Express).

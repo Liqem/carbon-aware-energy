@@ -1,9 +1,9 @@
-{
+﻿{
   "name": "e2e",
   "private": true,
   "type": "module",
   "scripts": {
-    "test:stub": "node --test stub/",
+    "test:stub": "node --test \"stub/*.test.mjs\"",
     "web:copy": "node scripts/copy-web.mjs",
     "db:reset": "node scripts/reset-db.mjs",
     "test": "playwright test",
