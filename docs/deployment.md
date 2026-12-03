@@ -2,6 +2,8 @@
 
 How to put the app on Azure, what it costs, and how to remove it. The reasoning is in [ADR 0008](adr/0008-azure-deployment.md).
 
+> **Status: not run successfully end to end.** A first attempt on an Azure for Students subscription was stopped (region limits, and the free SQL offer was refused). Read the outcome section of the ADR before starting. Expect the function plan declaration in infra/main.bicep to need debugging, and check that your region supports the free SQL offer, or use the Basic tier.
+
 ## What gets created
 
 | Resource | Tier | Cost | Note |
@@ -25,14 +27,15 @@ The only recurring cost expected is the storage account, and I have not measured
 ```powershell
 az login
 az account set --subscription "<your subscription name or id>"
-az group create --name rg-carbon-aware --location uksouth
+# Pick a region your subscription allows. List any restriction with: az policy assignment list
+az group create --name rg-carbon-aware --location <region>
 $me = az ad signed-in-user show --query "{id:id, name:userPrincipalName}" -o json | ConvertFrom-Json
 ```
 
 Look before you create. `what-if` lists what would be made and changes nothing:
 
 ```powershell
-az deployment group what-if --resource-group rg-carbon-aware --template-file infra/main.bicep --parameters sqlAdminLogin=$($me.name) sqlAdminObjectId=$($me.id)
+az deployment group what-if --resource-group rg-carbon-aware --template-file infra/main.bicep --parameters sqlAdminLogin=$($me.name) sqlAdminObjectId=$($me.id) location=<region>
 ```
 
 Then create them:

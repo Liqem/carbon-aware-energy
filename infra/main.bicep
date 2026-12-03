@@ -13,7 +13,7 @@ targetScope = 'resourceGroup'
 @maxLength(14)
 param baseName string = 'carbonaware'
 
-@description('Azure region. UK South keeps data in the UK, close to the users and to the data source.')
+@description('Azure region. It must be allowed by your subscription and support serverless SQL (the free offer needs it).')
 param location string = resourceGroup().location
 
 @description('Display name of the person who administers the SQL server (your Microsoft Entra sign-in, for example you@example.com).')

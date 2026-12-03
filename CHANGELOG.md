@@ -40,6 +40,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bicep infrastructure (`infra/main.bicep`): free App Service plan, Azure SQL free offer set to auto-pause, Flex Consumption function app, managed identities and no stored secrets. Compiled and linted in CI.
 - Manual deploy workflow using OpenID Connect, with a smoke test.
 - ADR 0008 and `docs/deployment.md` (setup, cost, monitoring, removal).
+### Changed
+- Azure deployment was attempted and stopped: the student subscription's region limits and the refused free SQL offer meant no live demo. The README, ADR 0008 and the deployment guide now say so plainly, and the Bicep location is no longer assumed to be UK South.
+
 ### Fixed
 - Coverage tool counted some files more than once because Coverlet reports name files relative to different roots. It now resolves full paths (see docs/metrics.md).
 - Accuracy page layout shifted up to 0.63 while loading. Sections now appear together, old figures stay while refreshing, and the footer starts below the first screen.

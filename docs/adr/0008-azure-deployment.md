@@ -1,6 +1,6 @@
 ﻿# 0008. Azure deployment: free tiers, managed identity, and a 6 hourly scheduler
 
-Date: 2026-12-03. Status: accepted.
+Date: 2026-12-03. Status: accepted as a design. **Not deployed**: see the outcome section at the end.
 
 ## Context
 
@@ -37,3 +37,25 @@ The app must be live on Azure at the lowest possible cost, with nothing secret i
 - The first visit after a quiet period can take a minute while the database wakes. The deploy smoke test and the front end's retry behaviour allow for this.
 - "Allow Azure services" on the SQL firewall lets any Azure address reach the database port. Nobody can sign in without a valid Entra identity, but this is weaker than private networking.
 - Nothing in this ADR has run in Azure yet. It is validated by CI (Bicep compile and lint) and will be validated by the first smoke test. Real costs will be recorded in `docs/metrics.md` after the first bill.
+
+## Outcome of the first deployment attempt (2026-12-03)
+
+The design above was attempted on an Azure for Students subscription and then stopped. Nothing is hosted, and nothing was billed. What happened, in order:
+
+1. **Region policy.** The subscription has an "Allowed resource deployment regions" policy that permits only Poland Central, Spain Central, Norway East, Italy North and Austria East. UK South, which this ADR and the Bicep first assumed, is blocked.
+2. **Provider registration.** The Web, SQL and Storage resource providers were not registered and had to be registered before anything could be created.
+3. **Serverless SQL availability.** Only Austria East and Spain Central list the serverless tier the free offer needs. Austria East was chosen for the deployment.
+4. **The free SQL database was refused.** Creating it failed with `ProvisioningDisabled: Provisioning of free limit database is not supported for provided service level objective or region`, at 1, 2 and 4 vCores in Austria East and at 1 vCore in a new server in Spain Central. Microsoft's Q&A threads describe the free offer being rolled out region by region, so it may simply not be available in any of the five allowed regions.
+5. **The Flex Consumption plan failed from the template with "Cannot find user"** (code 09004). The cause was not found. The same plan was created successfully by `az functionapp create --flexconsumption-location`, so Flex Consumption is allowed on the subscription and the fault lies in how `infra/main.bicep` declares it. **The function plan and app in the Bicep are therefore unverified against Azure.** The CLI-created app used storage connection strings and created an Application Insights resource, which is not the design above.
+6. **Decision.** The remaining option to host the database was the Basic tier (about 4 pounds a month, drawn from the student credit, with the subscription's spending limit on and no card attached). The owner chose not to host a database in Azure, so the live demo was dropped rather than weakening the design.
+
+## What this means for the repository
+
+- The Bicep, the function, the deploy workflow and `docs/deployment.md` remain as a design that has passed CI (Bicep compiles and lints, function tests pass) but has not run successfully in Azure end to end.
+- To deploy later, use a subscription where the free SQL offer works, or switch to the Basic tier and set the schedule to half-hourly. Use `az deployment group what-if` first, and expect to debug the function plan declaration.
+- The location default in `infra/main.bicep` is the resource group's location. Pick a region your subscription allows and that supports serverless SQL.
+
+## Lessons
+
+- Check a subscription's policies and provider registrations before designing around a region. `az policy assignment list` shows location restrictions in one command.
+- A `what-if` that succeeds does not prove a deployment will, because capability checks (such as the free SQL offer) only run at creation time.

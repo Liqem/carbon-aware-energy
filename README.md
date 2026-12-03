@@ -64,32 +64,13 @@ Open http://localhost:4200. The dev server forwards `/api` requests to the API t
 
 ## Deploying to Azure
 
-The app is designed to run on Azure's free tiers with no stored secrets: a free App Service plan, the Azure SQL free offer, and an Azure Functions timer that fetches new forecasts every 6 hours. See [docs/deployment.md](docs/deployment.md) for the steps, the cost table and how to remove everything, and [ADR 0008](docs/adr/0008-azure-deployment.md) for why ingestion is every 6 hours rather than every 30 minutes.
+**Not currently hosted.** The repository contains everything needed to deploy: Bicep infrastructure, an Azure Functions scheduler, and a manual GitHub Actions deploy workflow. I attempted a deployment on an Azure for Students subscription and stopped before going live, because that subscription allows only five regions and the Azure SQL free offer was refused in the two of them that support serverless SQL (see [ADR 0008](docs/adr/0008-azure-deployment.md) for exactly what happened). Nothing was billed. The app runs fully locally, and the end-to-end tests run the same stack in CI.
 
-## Running the tests (so far)
-
-You need the .NET 10 SDK and a local SQL Server (the tests create and delete their own throwaway databases). By default they connect to `localhost\SQLEXPRESS` with Windows authentication. To use another server, set `CARBONAWARE_TEST_SQL` to a connection string without a database name.
-
-```powershell
-dotnet test
-cd web
-npm test -- --no-watch
-```
-
-## Documentation
-
-- [Architecture decision records](docs/adr)
-- [Project metrics](docs/metrics.md)
-
-## Licence
-
-[MIT](LICENSE)
-
-## Deploying to Azure
-
-The app is designed to run on Azure's free tiers with no stored secrets: a free App Service plan, the Azure SQL free offer, and an Azure Functions timer that fetches new forecasts every 6 hours. See [docs/deployment.md](docs/deployment.md) for the steps, the cost table and how to remove everything, and [ADR 0008](docs/adr/0008-azure-deployment.md) for why ingestion is every 6 hours rather than every 30 minutes.
+[docs/deployment.md](docs/deployment.md) has the steps, the cost table and how to remove everything, for anyone deploying to a subscription that supports the free SQL offer or is willing to pay for the Basic tier.
 
 ## Running the tests
+
+You need the .NET 10 SDK and a local SQL Server (the tests create and delete their own throwaway databases). By default they connect to `localhost\SQLEXPRESS` with Windows authentication. To use another server, set `CARBONAWARE_TEST_SQL` to a connection string without a database name.
 
 ```powershell
 dotnet test                                   # domain, infrastructure and API tests (needs SQL Server)
@@ -108,3 +89,15 @@ npm run perf                                  # Lighthouse page load, written to
 Set `E2E_SQL` to use a different SQL Server. The default is local SQL Server Express. See [docs/testing-strategy.md](docs/testing-strategy.md) for what each layer proves.
 
 The built app is also served by the API itself, so after `npm run build` in `web/` and `npm run web:copy` in `e2e/`, the whole app is available at the API's address.
+
+## Documentation
+
+- [Architecture decision records](docs/adr)
+- [Project metrics](docs/metrics.md)
+- [Testing strategy](docs/testing-strategy.md)
+- [Deployment guide](docs/deployment.md)
+
+## Licence
+
+[MIT](LICENSE)
+

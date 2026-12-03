@@ -67,3 +67,7 @@ Reading this honestly:
 | Dashboard | 95 | 100 | 100 | 607 ms | 2982 ms | 50 ms | 0.000 | 289 kB |
 | Planner | 96 | 100 | 100 | 603 ms | 2809 ms | 25 ms | 0.000 | 285 kB |
 | Accuracy | 96 | 100 | 100 | 606 ms | 2821 ms | 29 ms | 0.000 | 285 kB |
+
+## Azure cost
+
+Nothing is deployed, so nothing has been billed. The first deployment attempt (2026-12-03) ran on an Azure for Students subscription with the spending limit on and no card attached. It was stopped before any paid resource was created. See the outcome section of [ADR 0008](adr/0008-azure-deployment.md). No hosted-performance figures exist, and none are claimed.
