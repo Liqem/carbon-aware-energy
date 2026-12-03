@@ -12,6 +12,31 @@ C# .NET API, Angular (TypeScript), SQL Server, Playwright end-to-end tests, GitH
 
 [NESO Carbon Intensity API](https://carbonintensity.org.uk) (free, no sign-up). See [docs/api-spike.md](docs/api-spike.md) for what was verified against the live API.
 
+## Running the API locally
+
+You need the .NET 10 SDK and a local SQL Server (SQL Server Express works). The default connection string in `appsettings.json` uses Windows authentication against `localhost\SQLEXPRESS`. Override it with the `ConnectionStrings__Sql` environment variable. See `src/CarbonAware.Api/appsettings.Example.json` for the settings that exist.
+
+```powershell
+dotnet tool restore
+dotnet ef database update --project src/CarbonAware.Infrastructure
+$env:Ingestion__ApiKey = "any-local-value"
+dotnet run --project src/CarbonAware.Api
+```
+
+Then load some data and open Swagger at the URL the app prints, plus `/swagger`:
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:5000/api/ingest -Headers @{ "X-Api-Key" = "any-local-value" }
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/regions` | The 18 regions |
+| `GET /api/regions/{id}/forecast?hours=24` | Latest stored forecast, up to 48 hours |
+| `GET /api/recommendations?regionId=13&durationMinutes=120&powerKw=7` | Greenest window, with CO2 saved if power is given |
+| `POST /api/ingest` | Fetch and store the latest forecasts (needs `X-Api-Key`) |
+| `GET /health` | Database health |
+
 ## Running the tests (so far)
 
 You need the .NET 10 SDK and a local SQL Server (the tests create and delete their own throwaway databases). By default they connect to `localhost\SQLEXPRESS` with Windows authentication. To use another server, set `CARBONAWARE_TEST_SQL` to a connection string without a database name.

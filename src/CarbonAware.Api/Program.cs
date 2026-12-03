@@ -1,0 +1,38 @@
+using CarbonAware.Infrastructure;
+using CarbonAware.Infrastructure.Persistence;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Secrets come from configuration (environment variables, user secrets or Key Vault), never from code.
+var connectionString = builder.Configuration.GetConnectionString("Sql")
+    ?? throw new InvalidOperationException("Set ConnectionStrings:Sql (for example via the ConnectionStrings__Sql environment variable).");
+
+builder.Services.AddCarbonAwareInfrastructure(connectionString);
+builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddHealthChecks().AddDbContextCheck<CarbonDbContext>();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new() { Title = "Carbon-Aware Energy API", Version = "v1" });
+    // XML comments on the controllers become the descriptions shown in Swagger.
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "CarbonAware.Api.xml"));
+});
+
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(allowedOrigins).AllowAnyHeader().WithMethods("GET")));
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseCors();
+app.UseSwagger();
+app.UseSwaggerUI(o => o.SwaggerEndpoint("/swagger/v1/swagger.json", "v1"));
+app.MapControllers();
+app.MapHealthChecks("/health");
+
+app.Run();
+
+/// <summary>Exposed so integration tests can start the app with <c>WebApplicationFactory</c>.</summary>
+public partial class Program;

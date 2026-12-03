@@ -16,5 +16,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - ADR 0003 (snapshot table design) and `docs/metrics.md`.
 - CI runs integration tests against a SQL Server service container and uploads coverage.
 
+- `BestWindowFinder` recommendation engine.
+- ASP.NET Core API: `GET /api/regions`, `GET /api/regions/{id}/forecast`, `GET /api/recommendations`, `POST /api/ingest`, `GET /health`.
+- Swagger UI at `/swagger` with XML doc comments.
+- ADR 0004 (API design, recommendation rules, ingest security) and `appsettings.Example.json`.
+
 ### Fixed
+- Missing required query values (`regionId`, `durationMinutes`) now return 400 instead of being treated as 0.
 - Ingestion no longer fails on a second run when the API's first national period starts before the requested window.
