@@ -20,6 +20,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - ASP.NET Core API: `GET /api/regions`, `GET /api/regions/{id}/forecast`, `GET /api/recommendations`, `POST /api/ingest`, `GET /health`.
 - Swagger UI at `/swagger` with XML doc comments.
 - ADR 0004 (API design, recommendation rules, ingest security) and `appsettings.Example.json`.
+- Angular front end in `web/`: dashboard (region picker, current intensity, 48 hour chart) and planner (appliance presets, recommended window, CO2 saved).
+- Accessible hand-drawn SVG chart with text summary, tooltips and data table.
+- ADR 0005 (front end approach).
+- CI frontend job runs formatting check, production build and tests with coverage.
 
 ### Fixed
 - Missing required query values (`regionId`, `durationMinutes`) now return 400 instead of being treated as 0.

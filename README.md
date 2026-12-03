@@ -37,12 +37,31 @@ Invoke-RestMethod -Method Post http://localhost:5000/api/ingest -Headers @{ "X-A
 | `POST /api/ingest` | Fetch and store the latest forecasts (needs `X-Api-Key`) |
 | `GET /health` | Database health |
 
+## Running the web app locally
+
+You need Node.js 22 or newer. With the API running on port 5099 (see above, using `$env:ASPNETCORE_URLS = "http://localhost:5099"`):
+
+```powershell
+cd web
+npm install
+npm start
+```
+
+Open http://localhost:4200. The dev server forwards `/api` requests to the API through `web/proxy.conf.json`, so no CORS setup is needed.
+
+| Page | What it does |
+| --- | --- |
+| Dashboard | Pick a region, see the current carbon intensity and a 48 hour forecast chart |
+| Planner | Choose an appliance or EV charge and a deadline, get the greenest start time and the CO2 saved |
+
 ## Running the tests (so far)
 
 You need the .NET 10 SDK and a local SQL Server (the tests create and delete their own throwaway databases). By default they connect to `localhost\SQLEXPRESS` with Windows authentication. To use another server, set `CARBONAWARE_TEST_SQL` to a connection string without a database name.
 
 ```powershell
 dotnet test
+cd web
+npm test -- --no-watch
 ```
 
 ## Documentation

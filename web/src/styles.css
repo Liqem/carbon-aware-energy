@@ -1,0 +1,133 @@
+:root {
+  --bg: #f4f6f5;
+  --card: #ffffff;
+  --text: #1c2421;
+  --muted: #55615b;
+  --border: #d5dcd8;
+  --link: #0b5cad;
+  --focus: #0b3d91;
+  --header-bg: #14532d;
+
+  /* Intensity bands, from cleanest to dirtiest. Always paired with a text label, never colour alone. */
+  --very-low: #2e7d32;
+  --low: #7cb342;
+  --moderate: #f9a825;
+  --high: #ef6c00;
+  --very-high: #b71c1c;
+  --unknown: #9aa5a0;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--link);
+}
+header a,
+nav a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 1rem 1.25rem;
+}
+.card h2 {
+  font-size: 1.15rem;
+}
+.error {
+  border-color: var(--very-high);
+}
+
+label {
+  font-weight: 600;
+}
+
+select,
+input {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #7a8680;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--text);
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: var(--header-bg);
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.band-very-low {
+  fill: var(--very-low);
+  background: var(--very-low);
+}
+.band-low {
+  fill: var(--low);
+  background: var(--low);
+}
+.band-moderate {
+  fill: var(--moderate);
+  background: var(--moderate);
+}
+.band-high {
+  fill: var(--high);
+  background: var(--high);
+}
+.band-very-high {
+  fill: var(--very-high);
+  background: var(--very-high);
+}
+.band-unknown {
+  fill: var(--unknown);
+  background: var(--unknown);
+}
+/* Light backgrounds need dark text to keep contrast above 4.5:1 */
+.badge.band-low,
+.badge.band-moderate,
+.badge.band-unknown {
+  color: #1c2421;
+}

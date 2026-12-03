@@ -1,0 +1,22 @@
+<header>
+  <div class="inner">
+    <h1>Carbon-Aware Energy</h1>
+    <nav aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Dashboard</a
+      >
+      <a routerLink="/planner" routerLinkActive="active">Planner</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer>
+  <p>
+    Data: <a href="https://carbonintensity.org.uk" rel="noopener">NESO Carbon Intensity API</a>.
+    Forecasts are estimates and change as the day gets closer.
+  </p>
+</footer>
