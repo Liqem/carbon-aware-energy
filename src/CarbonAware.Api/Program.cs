@@ -1,4 +1,5 @@
 using CarbonAware.Infrastructure;
+using CarbonAware.Infrastructure.Ingestion;
 using CarbonAware.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,16 @@ var connectionString = builder.Configuration.GetConnectionString("Sql")
     ?? throw new InvalidOperationException("Set ConnectionStrings:Sql (for example via the ConnectionStrings__Sql environment variable).");
 
 builder.Services.AddCarbonAwareInfrastructure(connectionString);
+
+// Optional timer that keeps ingesting while the process runs. Off by default (see IngestionBackgroundService).
+var backgroundMinutes = builder.Configuration.GetValue<int>("Ingestion:BackgroundIntervalMinutes");
+if (backgroundMinutes > 0)
+{
+    builder.Services.AddHostedService(sp => new IngestionBackgroundService(
+        sp.GetRequiredService<IServiceScopeFactory>(),
+        TimeSpan.FromMinutes(backgroundMinutes),
+        sp.GetRequiredService<ILogger<IngestionBackgroundService>>()));
+}
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks().AddDbContextCheck<CarbonDbContext>();
