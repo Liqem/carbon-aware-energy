@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg: #f4f6f5;
   --card: #ffffff;
   --text: #1c2421;
@@ -125,9 +125,10 @@ button:disabled {
   fill: var(--unknown);
   background: var(--unknown);
 }
-/* Light backgrounds need dark text to keep contrast above 4.5:1 */
+/* Light and orange backgrounds need dark text to keep contrast above 4.5:1 (white on orange is only 3.1:1) */
 .badge.band-low,
 .badge.band-moderate,
+.badge.band-high,
 .badge.band-unknown {
   color: #1c2421;
 }

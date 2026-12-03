@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { CarbonApiService } from '../api/carbon-api.service';
 import { AccuracyBucket, NationalAccuracy, RevisionAccuracy, Region } from '../api/models';
 import { Accuracy } from './accuracy';
@@ -79,6 +79,40 @@ describe('Accuracy', () => {
     };
     return { fixture, el, choose };
   }
+
+  it('shows one loading message until both requests are back, then every section at once', async () => {
+    // Sections that appear one by one push each other down the page, which Lighthouse scored as a layout shift.
+    const nationalReply = new Subject<NationalAccuracy>();
+    const revisionReply = new Subject<RevisionAccuracy>();
+    api.getNationalAccuracy.mockReturnValue(nationalReply);
+    api.getRevisions.mockReturnValue(revisionReply);
+    const { fixture, el } = await render();
+
+    expect(el.querySelector('[role=status]')?.textContent).toContain('Loading');
+    expect(el.querySelector('.published')).toBeNull();
+
+    nationalReply.next(national);
+    fixture.detectChanges();
+    expect(el.querySelector('.published')).toBeNull();
+    expect(el.querySelector('table.national')).toBeNull();
+
+    revisionReply.next(revisions);
+    fixture.detectChanges();
+    expect(el.querySelector('[role=status]')).toBeNull();
+    expect(el.querySelector('.published')).not.toBeNull();
+    expect(el.querySelector('table.national')).not.toBeNull();
+    expect(el.querySelector('table.revisions')).not.toBeNull();
+  });
+
+  it('keeps the current figures on screen while a new look-back period loads', async () => {
+    const { fixture, el, choose } = await render();
+    api.getNationalAccuracy.mockReturnValue(new Subject<NationalAccuracy>());
+
+    await choose('days', '14');
+    fixture.detectChanges();
+
+    expect(el.querySelector('.published')?.textContent).toContain('335');
+  });
 
   it('loads a week of national accuracy and London revisions by default', async () => {
     await render();

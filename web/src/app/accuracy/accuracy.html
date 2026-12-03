@@ -1,4 +1,4 @@
-<section class="card controls">
+﻿<section class="card controls">
   <label for="days">Look back</label>
   <select id="days" (change)="chooseDays($event)">
     @for (d of dayChoices; track d) {
@@ -7,91 +7,101 @@
   </select>
 </section>
 
-<section class="card">
-  <h2>How far off is the provider's forecast?</h2>
-  @switch (nationalStatus()) {
-    @case ('loading') {
-      <p role="status">Loading...</p>
-    }
-    @case ('error') {
-      <div class="error" role="alert">
-        <p>{{ nationalError() }}</p>
-        <button type="button" class="retry" (click)="loadNational()">Try again</button>
-      </div>
-    }
-    @case ('ready') {
-      @if (national(); as n) {
-        <div class="published">
-          @if (n.publishedForecast.sampleSize > 0) {
-            <p>
-              <span class="big">{{
-                n.publishedForecast.meanAbsoluteErrorGco2PerKwh | number: '1.1-1'
-              }}</span>
-              g CO2/kWh average error
-              @if (n.publishedForecast.meanAbsolutePercentError !== null) {
-                (<strong
-                  >{{ n.publishedForecast.meanAbsolutePercentError | number: '1.1-1' }}%</strong
-                >)
-              }
-            </p>
-            <p class="note">
-              Measured over {{ n.publishedForecast.sampleSize }} half hours of Great Britain, from
-              {{ n.from | date: 'd MMM' }} to {{ n.to | date: 'd MMM' }}. This compares the forecast
-              the data provider published for each half hour with what was then measured. The
-              provider does not say how far ahead each of those forecasts was made, so this is one
-              overall figure.
-            </p>
-          } @else {
-            <p>No half hours with both a forecast and a measured value yet.</p>
-          }
+@if (firstLoad()) {
+  <section class="card"><p role="status">Loading...</p></section>
+} @else {
+  <section class="card">
+    <h2>How far off is the provider's forecast?</h2>
+    @switch (nationalView()) {
+      @case ('loading') {
+        <p role="status">Loading...</p>
+      }
+      @case ('error') {
+        <div class="error" role="alert">
+          <p>{{ nationalError() }}</p>
+          <button type="button" class="retry" (click)="loadNational()">Try again</button>
         </div>
       }
+      @case ('ready') {
+        @if (national(); as n) {
+          <div class="published">
+            @if (n.publishedForecast.sampleSize > 0) {
+              <p>
+                <span class="big">{{
+                  n.publishedForecast.meanAbsoluteErrorGco2PerKwh | number: '1.1-1'
+                }}</span>
+                g CO2/kWh average error
+                @if (n.publishedForecast.meanAbsolutePercentError !== null) {
+                  (<strong
+                    >{{ n.publishedForecast.meanAbsolutePercentError | number: '1.1-1' }}%</strong
+                  >)
+                }
+              </p>
+              <p class="note">
+                Measured over {{ n.publishedForecast.sampleSize }} half hours of Great Britain, from
+                {{ n.from | date: 'd MMM' }} to {{ n.to | date: 'd MMM' }}. This compares the
+                forecast the data provider published for each half hour with what was then measured.
+                The provider does not say how far ahead each of those forecasts was made, so this is
+                one overall figure.
+              </p>
+            } @else {
+              <p>No half hours with both a forecast and a measured value yet.</p>
+            }
+          </div>
+        }
+      }
     }
-  }
-</section>
+  </section>
 
-@if (national(); as n) {
+  @if (national(); as n) {
+    <section class="card">
+      <h2>Our stored forecasts, by how far ahead they were made</h2>
+      <p class="note">
+        Every 30 minutes this app stores the latest forecast. Once a half hour has passed, each
+        stored forecast for it is compared with the measured value. Longer lead times need more days
+        of collected data, so the later rows fill in over time. Rows with fewer than 30 samples are
+        marked, because a handful of points can mislead.
+      </p>
+      <app-accuracy-table kind="national" [buckets]="n.byLeadTime" errorLabel="Mean error" />
+    </section>
+  }
+
   <section class="card">
-    <h2>Our stored forecasts, by how far ahead they were made</h2>
+    <h2>How much does a region's forecast change?</h2>
     <p class="note">
-      Every 30 minutes this app stores the latest forecast. Once a half hour has passed, each stored
-      forecast for it is compared with the measured value. Longer lead times need more days of
-      collected data, so the later rows fill in over time. Rows with fewer than 30 samples are
-      marked, because a handful of points can mislead.
+      Regions have no measured values, so this is not a measure of accuracy. It shows how far an
+      earlier forecast for a half hour sat from the forecast made just before it. Big changes mean
+      an early forecast was a poor guide.
     </p>
-    <app-accuracy-table kind="national" [buckets]="n.byLeadTime" errorLabel="Mean error" />
+    <div class="controls">
+      <label for="region">Region</label>
+      <select id="region" (change)="chooseRegion($event)">
+        @for (region of regions(); track region.id) {
+          <option [value]="region.id" [selected]="region.id === regionId()">
+            {{ region.name }}
+          </option>
+        }
+      </select>
+    </div>
+    @switch (revisionView()) {
+      @case ('loading') {
+        <p role="status">Loading...</p>
+      }
+      @case ('error') {
+        <div class="error" role="alert">
+          <p>{{ revisionError() }}</p>
+          <button type="button" class="retry" (click)="loadRevisions()">Try again</button>
+        </div>
+      }
+      @case ('ready') {
+        @if (revisions(); as r) {
+          <app-accuracy-table
+            kind="revisions"
+            [buckets]="r.byLeadTime"
+            errorLabel="Mean revision"
+          />
+        }
+      }
+    }
   </section>
 }
-
-<section class="card">
-  <h2>How much does a region's forecast change?</h2>
-  <p class="note">
-    Regions have no measured values, so this is not a measure of accuracy. It shows how far an
-    earlier forecast for a half hour sat from the forecast made just before it. Big changes mean an
-    early forecast was a poor guide.
-  </p>
-  <div class="controls">
-    <label for="region">Region</label>
-    <select id="region" (change)="chooseRegion($event)">
-      @for (region of regions(); track region.id) {
-        <option [value]="region.id" [selected]="region.id === regionId()">{{ region.name }}</option>
-      }
-    </select>
-  </div>
-  @switch (revisionStatus()) {
-    @case ('loading') {
-      <p role="status">Loading...</p>
-    }
-    @case ('error') {
-      <div class="error" role="alert">
-        <p>{{ revisionError() }}</p>
-        <button type="button" class="retry" (click)="loadRevisions()">Try again</button>
-      </div>
-    }
-    @case ('ready') {
-      @if (revisions(); as r) {
-        <app-accuracy-table kind="revisions" [buckets]="r.byLeadTime" errorLabel="Mean revision" />
-      }
-    }
-  }
-</section>

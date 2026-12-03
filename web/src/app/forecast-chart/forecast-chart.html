@@ -1,4 +1,4 @@
-<figure>
+﻿<figure>
   <svg
     [attr.viewBox]="'0 0 ' + width + ' ' + height"
     role="img"
@@ -50,23 +50,25 @@
 
   <details>
     <summary>Show the numbers as a table</summary>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Time</th>
-          <th scope="col">g CO2/kWh</th>
-          <th scope="col">Band</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (p of points(); track p.periodStart) {
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Forecast values, scrollable">
+      <table>
+        <thead>
           <tr>
-            <td>{{ p.periodStart | date: 'EEE d MMM, HH:mm' }}</td>
-            <td>{{ p.gco2PerKwh }}</td>
-            <td>{{ p.index }}</td>
+            <th scope="col">Time</th>
+            <th scope="col">g CO2/kWh</th>
+            <th scope="col">Band</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (p of points(); track p.periodStart) {
+            <tr>
+              <td>{{ p.periodStart | date: 'EEE d MMM, HH:mm' }}</td>
+              <td>{{ p.gco2PerKwh }}</td>
+              <td>{{ p.index }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </details>
 </figure>

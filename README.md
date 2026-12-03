@@ -1,5 +1,9 @@
 ﻿# Carbon-Aware Energy
 
+[![CI](https://github.com/Liqem/carbon-aware-energy/actions/workflows/ci.yml/badge.svg)](https://github.com/Liqem/carbon-aware-energy/actions/workflows/ci.yml)
+![Back end coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLiqem%2Fcarbon-aware-energy%2Fbadges%2Fbackend-coverage.json)
+![Front end coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLiqem%2Fcarbon-aware-energy%2Fbadges%2Ffrontend-coverage.json)
+
 A web app that shows when electricity in each Great Britain region is greenest, recommends the best time to run appliances or charge an electric car, and measures how accurate the carbon forecasts were.
 
 > Work in progress. The full README (live demo, screenshots, architecture diagram, results table) is written in the final milestone.
@@ -76,3 +80,23 @@ npm test -- --no-watch
 ## Licence
 
 [MIT](LICENSE)
+
+## Running the tests
+
+```powershell
+dotnet test                                   # domain, infrastructure and API tests (needs SQL Server)
+cd web; npm test -- --no-watch --coverage     # Angular component tests
+```
+
+End-to-end tests drive the real app in Chromium. They start the API and a small local stand-in for the NESO API with fixed numbers (see [ADR 0007](docs/adr/0007-end-to-end-testing-and-page-load.md)), so results never depend on the live service.
+
+```powershell
+cd web; npm ci; npm run build; cd ..
+cd e2e; npm ci; npx playwright install chromium
+npm run e2e                                   # recreates the CarbonAwareE2E database, then runs Playwright
+npm run perf                                  # Lighthouse page load, written to e2e/perf-results/
+```
+
+Set `E2E_SQL` to use a different SQL Server. The default is local SQL Server Express. See [docs/testing-strategy.md](docs/testing-strategy.md) for what each layer proves.
+
+The built app is also served by the API itself, so after `npm run build` in `web/` and `npm run web:copy` in `e2e/`, the whole app is available at the API's address.

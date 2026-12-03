@@ -21,7 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<CarbonDbContext>(o => o.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
         services.AddHttpClient<INesoClient, NesoClient>(c =>
         {
-            c.BaseAddress = nesoBaseAddress ?? new Uri("https://api.carbonintensity.org.uk/");
+            c.BaseAddress = nesoBaseAddress ?? NesoBaseAddress.Default;
             c.Timeout = TimeSpan.FromSeconds(30);
         });
         services.AddSingleton(TimeProvider.System);

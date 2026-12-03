@@ -1,4 +1,4 @@
-figure {
+﻿figure {
   margin: 0;
 }
 svg {
@@ -55,8 +55,9 @@ table {
   margin-top: 0.5rem;
   font-size: 0.85rem;
   width: 100%;
+}
+.table-scroll {
   max-height: 20rem;
-  display: block;
   overflow: auto;
 }
 th,
