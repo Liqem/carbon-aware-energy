@@ -1,0 +1,72 @@
+<figure>
+  <svg
+    [attr.viewBox]="'0 0 ' + width + ' ' + height"
+    role="img"
+    [attr.aria-label]="summary()"
+    preserveAspectRatio="xMidYMid meet"
+  >
+    @for (tick of layout().yTicks; track tick.value) {
+      <line
+        class="grid"
+        [attr.x1]="44"
+        [attr.x2]="width - 12"
+        [attr.y1]="tick.y"
+        [attr.y2]="tick.y"
+      />
+      <text class="axis" [attr.x]="38" [attr.y]="tick.y + 4" text-anchor="end">
+        {{ tick.value }}
+      </text>
+    }
+    @for (bar of layout().bars; track bar.point.periodStart) {
+      <rect
+        class="bar"
+        [class]="bandClass(bar.point.index)"
+        [class.in-window]="inWindow(bar.point.periodStart)"
+        [attr.x]="bar.x"
+        [attr.y]="bar.y"
+        [attr.width]="bar.width"
+        [attr.height]="bar.height"
+      >
+        <title>
+          {{ bar.point.periodStart | date: 'EEE HH:mm' }}: {{ bar.point.gco2PerKwh }} g/kWh ({{
+            bar.point.index
+          }})
+        </title>
+      </rect>
+    }
+    @for (bar of labelled(); track bar.point.periodStart) {
+      <text class="axis" [attr.x]="bar.x" [attr.y]="height - 8">
+        {{ bar.point.periodStart | date: 'HH:mm' }}
+      </text>
+    }
+    <text class="axis unit" x="4" y="10">g CO2/kWh</text>
+  </svg>
+
+  <ul class="legend" aria-label="Colour key">
+    @for (band of bands; track band) {
+      <li><span class="swatch" [class]="bandClass(band)"></span>{{ band }}</li>
+    }
+  </ul>
+
+  <details>
+    <summary>Show the numbers as a table</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <th scope="col">g CO2/kWh</th>
+          <th scope="col">Band</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of points(); track p.periodStart) {
+          <tr>
+            <td>{{ p.periodStart | date: 'EEE d MMM, HH:mm' }}</td>
+            <td>{{ p.gco2PerKwh }}</td>
+            <td>{{ p.index }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+</figure>

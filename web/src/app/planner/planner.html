@@ -1,0 +1,105 @@
+<form class="card" (submit)="submit($event)" novalidate>
+  <div class="field">
+    <label for="region">Region</label>
+    <select id="region" (change)="chooseRegion($event)">
+      @for (region of regions(); track region.id) {
+        <option [value]="region.id" [selected]="region.id === regionId()">{{ region.name }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="appliance">What do you want to run?</label>
+    <select id="appliance" (change)="chooseAppliance($event)">
+      @for (a of appliances; track a.id) {
+        <option [value]="a.id" [selected]="a.id === appliance()">{{ a.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="duration">Duration (minutes)</label>
+    <input
+      id="duration"
+      type="number"
+      min="1"
+      max="1440"
+      [value]="durationMinutes()"
+      (input)="setDuration($event)"
+    />
+  </div>
+
+  <div class="field">
+    <label for="power">Power (kW)</label>
+    <input
+      id="power"
+      type="number"
+      min="0.1"
+      max="100"
+      step="0.1"
+      [value]="powerKw()"
+      (input)="setPower($event)"
+    />
+    <small>Typical values are filled in. Check your appliance label for the real figure.</small>
+  </div>
+
+  <div class="field">
+    <label for="deadline">Must be finished within</label>
+    <select id="deadline" (change)="setDeadline($event)">
+      @for (h of deadlineChoices; track h) {
+        <option [value]="h" [selected]="h === deadlineHours()">{{ h }} hours</option>
+      }
+    </select>
+  </div>
+
+  <button type="submit" [disabled]="status() === 'loading'">Find the greenest time</button>
+</form>
+
+<div aria-live="polite">
+  @switch (status()) {
+    @case ('loading') {
+      <p class="card" role="status">Working it out...</p>
+    }
+    @case ('error') {
+      <div class="card error" role="alert">{{ error() }}</div>
+    }
+    @case ('ready') {
+      @if (recommendation(); as r) {
+        <section class="card result">
+          @if (alreadyBest()) {
+            <h2>Start now: it is already the greenest option</h2>
+            <p>
+              Nothing later in the next {{ deadlineHours() }} hours is meaningfully cleaner than
+              starting now ({{ r.runNowAverageGco2PerKwh | number: '1.0-0' }} g CO2/kWh on average).
+            </p>
+          } @else {
+            <h2>Start at {{ r.start | date: 'EEE d MMM, HH:mm' }}</h2>
+            <p>
+              Finishes around {{ r.end | date: 'HH:mm' }}. That is
+              <strong>{{ r.savingPercent | number: '1.0-0' }}%</strong> less carbon than starting
+              now ({{ r.averageGco2PerKwh | number: '1.0-0' }} against
+              {{ r.runNowAverageGco2PerKwh | number: '1.0-0' }} g CO2/kWh on average).
+            </p>
+          }
+          @if (r.energyKwh !== null && r.gramsCo2Saved !== null) {
+            <p>
+              Uses about {{ r.energyKwh | number: '1.0-1' }} kWh, avoiding roughly
+              <strong>{{ formatGrams(r.gramsCo2Saved) }}</strong> of CO2 compared with starting now.
+            </p>
+          }
+          <p class="note">
+            Forecasts change. The recommendation is based on the forecast fetched
+            {{ r.forecastIssuedAt | date: 'EEE d MMM, HH:mm' }}.
+          </p>
+        </section>
+        @if (forecast(); as f) {
+          <section class="card">
+            <h2>Where that sits in the forecast</h2>
+            <app-forecast-chart [points]="f.points" [highlight]="window()" />
+            <p class="note">The outlined bars are the recommended window.</p>
+          </section>
+        }
+      }
+    }
+  }
+</div>

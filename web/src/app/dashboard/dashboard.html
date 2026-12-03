@@ -1,0 +1,51 @@
+<section class="card controls">
+  <label for="region">Region</label>
+  <select id="region" (change)="selectRegion($event)">
+    @for (region of regions(); track region.id) {
+      <option [value]="region.id" [selected]="region.id === regionId()">{{ region.name }}</option>
+    }
+  </select>
+</section>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="card" role="status">Loading forecast...</p>
+  }
+  @case ('error') {
+    <div class="card error" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" class="retry" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (current(); as now) {
+      <section class="card headline">
+        <div>
+          <h2>Now</h2>
+          <p>
+            <span class="current-value">{{ now.gco2PerKwh }}</span>
+            <span class="unit">g CO2/kWh</span>
+            <span class="current-band badge" [class]="bandClass(now.index)">{{ now.index }}</span>
+          </p>
+        </div>
+        @if (greenest(); as best) {
+          <div>
+            <h2>Greenest in the next 48 hours</h2>
+            <p>
+              <span class="current-value">{{ best.gco2PerKwh }}</span>
+              <span class="unit">g CO2/kWh at {{ best.periodStart | date: 'EEE HH:mm' }}</span>
+            </p>
+          </div>
+        }
+      </section>
+      <section class="card">
+        <h2>Forecast</h2>
+        <app-forecast-chart [points]="forecast()!.points" />
+        <p class="issued">
+          Forecast fetched {{ forecast()!.forecastIssuedAt | date: 'EEE d MMM, HH:mm' }}. Data: NESO
+          Carbon Intensity API.
+        </p>
+      </section>
+    }
+  }
+}

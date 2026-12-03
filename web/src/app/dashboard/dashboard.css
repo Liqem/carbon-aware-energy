@@ -1,0 +1,36 @@
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.headline h2 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.headline p {
+  margin: 0;
+}
+.current-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-right: 0.35rem;
+}
+.unit {
+  color: var(--muted);
+  margin-right: 0.5rem;
+}
+.issued {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0;
+}
+.error p {
+  margin-top: 0;
+}
