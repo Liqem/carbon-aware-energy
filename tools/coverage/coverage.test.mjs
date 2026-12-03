@@ -40,6 +40,36 @@ test('migrations and test helpers are left out, as in docs/metrics.md', () => {
   assert.deepEqual(coberturaLines([xml]), { covered: 1, total: 1 });
 });
 
+test('generated code and the Functions host entry point are left out', () => {
+  const xml = cobertura([
+    ['src/App/Real.cs', [[1, 1]]],
+    ['src/CarbonAware.Functions/obj/Debug/net10.0/Generators/GeneratedFunctionExecutor.g.cs', [[1, 0], [2, 0]]],
+    ['src\\CarbonAware.Functions\\Program.cs', [[1, 0]]],
+  ]);
+  assert.deepEqual(coberturaLines([xml]), { covered: 1, total: 1 });
+});
+
+test('the API entry point is still counted, because integration tests run it', () => {
+  const xml = cobertura([['src/CarbonAware.Api/Program.cs', [[1, 1], [2, 0]]]]);
+  assert.deepEqual(coberturaLines([xml]), { covered: 1, total: 2 });
+});
+
+test('the same file named differently by two reports is one file, not two', () => {
+  // Coverlet writes paths relative to a source root, and the root differs between test projects.
+  const withRoot = (root, file, hits) =>
+    `<coverage><sources><source>${root}</source></sources><packages><package><classes><class filename="${file}"><lines><line number="1" hits="${hits}" /></lines></class></classes></package></packages></coverage>`;
+  const a = withRoot('C:\\repo\\src\\', 'CarbonAware.Domain\\Finder.cs', 0);
+  const b = withRoot('C:\\repo\\', 'src\\CarbonAware.Domain\\Finder.cs', 1);
+  const c = withRoot('C:\\repo\\src\\CarbonAware.Domain\\', 'Finder.cs', 0);
+  assert.deepEqual(coberturaLines([a, b, c]), { covered: 1, total: 1 });
+});
+
+test('Linux and Windows style paths for the same file are the same file', () => {
+  const withRoot = (root, file) =>
+    `<coverage><sources><source>${root}</source></sources><packages><package><classes><class filename="${file}"><lines><line number="1" hits="1" /></lines></class></classes></package></packages></coverage>`;
+  assert.deepEqual(coberturaLines([withRoot('/work/repo/src/', 'A/F.cs'), withRoot('/work/repo/', 'src\\A\\F.cs')]), { covered: 1, total: 1 });
+});
+
 test('paths with backslashes are handled too', () => {
   const xml = cobertura([['src\\Infrastructure\\Migrations\\Init.cs', [[1, 0]]]]);
   assert.deepEqual(coberturaLines([xml]), { covered: 0, total: 0 });

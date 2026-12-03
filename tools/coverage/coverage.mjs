@@ -1,9 +1,20 @@
 ﻿// Turns the raw coverage reports into one honest number per side, plus badge files.
 // Pure functions only: reading files and writing output happens in cli.mjs.
 
-// Not our own code, so not counted: generated EF migrations and the shared test helpers.
+// Not counted:
+//  - generated EF migrations, and any other generated code (build output and .g.cs files)
+//  - the shared test helpers
+//  - the Functions host entry point: five lines that start the Azure host and cannot run without it.
+//    The code it wires up (Startup) is counted and tested.
 // The same exclusions are described in docs/metrics.md.
-const EXCLUDED = [/[\\/]Migrations[\\/]/, /FakeNesoClient\.cs$/, /SqlServerFixture\.cs$/];
+const EXCLUDED = [
+  /\/Migrations\//,
+  /\/obj\//,
+  /\.g\.cs$/,
+  /CarbonAware\.Functions\/Program\.cs$/,
+  /FakeNesoClient\.cs$/,
+  /SqlServerFixture\.cs$/,
+];
 
 /** Percentage to one decimal place, or null when there is nothing to measure. */
 export function percent(covered, total) {
@@ -17,8 +28,12 @@ export function percent(covered, total) {
 export function coberturaLines(reports) {
   const lines = new Map();
   for (const xml of reports) {
+    // Each report gives file names relative to its own source root, and the root differs between test
+    // projects. Join them so the same file always gets the same key.
+    const root = /<source>([^<]*)<\/source>/.exec(xml)?.[1] ?? '';
     for (const cls of xml.matchAll(/<class\b[^>]*\bfilename="([^"]*)"[^>]*>([\s\S]*?)<\/class>/g)) {
-      const [, file, body] = cls;
+      const [, relative, body] = cls;
+      const file = (root + relative).replaceAll('\\', '/');
       if (EXCLUDED.some((pattern) => pattern.test(file))) continue;
       for (const line of body.matchAll(/<line\b[^>]*\bnumber="(\d+)"[^>]*\bhits="(\d+)"/g)) {
         const key = `${file}|${line[1]}`;
@@ -29,7 +44,6 @@ export function coberturaLines(reports) {
   const covered = [...lines.values()].filter(Boolean).length;
   return { covered, total: lines.size };
 }
-
 /** Line coverage from the Clover report that Vitest writes for the Angular app. */
 export function cloverLines(xml) {
   let covered = 0;
