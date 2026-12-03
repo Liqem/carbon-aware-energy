@@ -31,27 +31,16 @@ jobs:
       CARBONAWARE_TEST_SQL: "Server=localhost,1433;User Id=sa;Password=Ci-only-Passw0rd!;TrustServerCertificate=True"
     steps:
       - uses: actions/checkout@v4
-      - name: Detect solution
-        id: detect
-        run: |
-          if ls *.sln *.slnx >/dev/null 2>&1; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-dotnet@v4
-        if: steps.detect.outputs.found == 'true'
         with:
           dotnet-version: 10.0.x
       - name: Test
-        if: steps.detect.outputs.found == 'true'
         run: dotnet test --configuration Release --collect:"XPlat Code Coverage" --results-directory artifacts/test-results
       - name: Upload coverage reports
-        if: steps.detect.outputs.found == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: coverage
           path: artifacts/test-results/**/coverage.cobertura.xml
-      - name: No backend yet
-        if: steps.detect.outputs.found == 'false'
-        run: echo "No solution file yet, skipping."
-
   frontend:
     name: Frontend (build and test)
     runs-on: ubuntu-latest
