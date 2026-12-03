@@ -9,6 +9,7 @@ What is tested, where, and why. Numbers are in [metrics.md](metrics.md).
 | Domain unit tests | xUnit | Pure rules are right: best window, accuracy maths, slot arithmetic | milliseconds |
 | Infrastructure tests | xUnit + real SQL Server | Queries, constraints, idempotent ingestion, the background timer | seconds |
 | API tests | xUnit + `WebApplicationFactory` + real SQL Server | HTTP behaviour: validation, status codes, JSON shape, hosting of the app | seconds |
+| Scheduler function tests | xUnit | The timer function runs ingestion once, lets failures escape so Azure records them, and its start-up wiring resolves | milliseconds |
 | Component tests | Vitest + jsdom | Each Angular component and service behaves, with the API replaced by a plain object | seconds |
 | End-to-end tests | Playwright + real Chromium | The whole stack works together, including accessibility and layout stability | about 40 seconds |
 | Page-load measurement | Lighthouse | How fast the pages load on a slow phone | about 2 minutes |

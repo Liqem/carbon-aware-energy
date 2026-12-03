@@ -1,0 +1,95 @@
+﻿name: Deploy
+
+# Manual only: nothing reaches Azure unless someone presses the button in the Actions tab.
+# Signs in with OpenID Connect, so there is no Azure password or secret stored in GitHub.
+# One-off setup is described in docs/deployment.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets the job ask Azure to trust this workflow run
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the Angular app
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - name: Put the Angular app where the API serves it from
+        run: node e2e/scripts/copy-web.mjs
+      - name: Publish the web app
+        run: dotnet publish src/CarbonAware.Api -c Release -o publish/api
+      - name: Publish the scheduler function
+        run: dotnet publish src/CarbonAware.Functions -c Release -o publish/functions
+      - name: Generate the database migration script
+        run: |
+          dotnet tool restore
+          dotnet ef migrations script --idempotent --project src/CarbonAware.Infrastructure --output publish/migrate.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: publish
+
+  deploy:
+    name: Deploy to Azure
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      WEBAPP: ${{ vars.AZURE_WEBAPP_NAME }}
+      FUNCTIONAPP: ${{ vars.AZURE_FUNCTIONAPP_NAME }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: publish
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy the web app
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.WEBAPP }}
+          package: publish/api
+      - name: Deploy the scheduler function
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ env.FUNCTIONAPP }}
+          package: publish/functions
+          sku: flexconsumption
+      - name: Smoke test
+        run: |
+          host=$(az webapp show --name "$WEBAPP" --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --query defaultHostName -o tsv)
+          echo "Testing https://$host"
+          # The free database may be asleep. The first request can take a minute while it wakes.
+          for attempt in $(seq 1 12); do
+            if curl -fsS --max-time 90 "https://$host/health" > /dev/null; then break; fi
+            echo "Not healthy yet (attempt $attempt), waiting..."; sleep 20
+          done
+          curl -fsS --max-time 90 "https://$host/health"
+          regions=$(curl -fsS --max-time 90 "https://$host/api/regions" | jq length)
+          echo "Regions returned: $regions"
+          test "$regions" -eq 18
+          curl -fsS --max-time 90 "https://$host/" | grep -qi "<app-root"
+          echo "Smoke test passed: https://$host"

@@ -4,17 +4,17 @@ Real numbers only. Each row says when and how it was measured. Nothing here is e
 
 | Metric | Value | Measured | How |
 | --- | --- | --- | --- |
-| Automated tests, back end | 100 | End of M5 | `dotnet test` (37 domain, 20 infrastructure, 43 API) |
-| Automated tests, front end | 55 | End of M5 | `npm test` in `web/` (Vitest) |
-| Line coverage, back end (migrations and test helpers excluded) | 94.9% (599 of 631 lines) | End of M5 | Coverlet, all test projects merged |
-| Line coverage, front end | 95.1% (424 of 446 lines) | End of M5 | `npm test -- --no-watch --coverage` (V8) |
-| Initial JavaScript and CSS, production build | 274.79 kB raw, 75.24 kB transferred (compressed) | End of M5 | `ng build`, "Initial total" line |
+| Automated tests, back end | 107 | End of M6 | `dotnet test` (37 domain, 20 infrastructure, 43 API, 7 scheduler function) |
+| Automated tests, front end | 55 | End of M6 | `npm test` in `web/` (Vitest) |
+| Line coverage, back end (migrations, generated code, test helpers and the Functions host entry point excluded) | 97.2% (525 of 540 lines) | End of M6 | Coverlet, all test projects merged by full file path (`tools/coverage`) |
+| Line coverage, front end | 95.1% (424 of 446 lines) | End of M6 | `npm test -- --no-watch --coverage` (V8) |
+| Initial JavaScript and CSS, production build | 274.79 kB raw, 75.24 kB transferred (compressed) | End of M6 | `ng build`, "Initial total" line |
 | Rows stored per ingestion run | 1,746 regional forecasts | 2026-12-03 | Live run, 18 regions by 97 periods |
 | Ingestion run time | about 3 seconds | 2026-12-03 | Live run against the real API and local SQL Server Express |
 | Provider forecast error vs actual, GB national | 10.6 gCO2/kWh mean absolute error, 7.6% mean absolute percent error, over 335 half hours (7 days) | 2026-12-03 19:39 | `GET /api/accuracy/national?days=7` against the live API |
 | Forecast error by lead time | not yet quoted | | Only 3 samples in the 0-1 h bucket so far, other buckets empty. Needs days of half-hourly ingestion (scheduler, M6) |
 | Automated tests, end to end | 27 | End of M5 | `npm run e2e` in `e2e/` (Playwright, Chromium): 5 dashboard, 5 planner, 4 accuracy, 6 navigation and hosting, 4 accessibility, 3 layout stability |
-| Automated tests, tooling | 20 | End of M5 | `node --test` (7 NESO stub, 9 coverage tool) and Playwright (4 median helper) |
+| Automated tests, tooling | 24 | End of M6 | `node --test` (7 NESO stub, 13 coverage tool) and Playwright (4 median helper) |
 | Page load, Lighthouse, Dashboard | Performance 92, accessibility 100, LCP 3109 ms, FCP 609 ms, TBT 171 ms, CLS 0.000, 289 kB transferred | 2026-12-03 | `npm run perf`, median of 3 runs, simulated phone on slow 4G, local machine |
 | Page load, Lighthouse, Planner | Performance 94, accessibility 100, LCP 2738 ms, FCP 609 ms, TBT 156 ms, CLS 0.000, 285 kB transferred | 2026-12-03 | as above |
 | Page load, Lighthouse, Accuracy | Performance 91, accessibility 100, LCP 2997 ms, FCP 612 ms, TBT 203 ms, CLS 0.000, 285 kB transferred | 2026-12-03 | as above |
@@ -28,6 +28,11 @@ Real numbers only. Each row says when and how it was measured. Nothing here is e
 | M3 | 89 (49 back end, 40 front end) | 92.9% back end, 95.9% front end |
 | M4 | 141 (89 back end, 52 front end) | 94.8% back end, 94.9% front end |
 | M5 | 202 (100 back end, 55 front end, 27 end to end, 20 tooling) | 94.9% back end, 95.1% front end |
+| M6 | 213 (107 back end, 55 front end, 27 end to end, 24 tooling) | 97.2% back end, 95.1% front end |
+
+### A correction to the back end coverage history
+
+Until M6 the back end percentages above (M1 to M5) came from a merge that identified files by the name each Coverlet report printed. Coverlet prints names relative to a different root in each test project, so some files were counted more than once, with different results in each copy. That inflated the number of lines and **understated** coverage. In M6 the tool was fixed to join each name to its report's source root before merging, with tests for it. Cross-checked by a second, independent script on the same reports: 525 of 540 lines. The old rows are left as they were measured. They cannot be recomputed because the old reports no longer exist, so treat them as lower bounds.
 
 ## How to reproduce
 
