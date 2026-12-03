@@ -53,4 +53,12 @@ Reading this honestly:
 - Layout shift is gone and the Accuracy score rose by 26 points.
 - The Dashboard performance score went down by 3 points. Largest Contentful Paint is now the real forecast content (about 3 seconds on the simulated slow phone). Before, Lighthouse measured the "Loading..." message as the largest paint, which flattered the number at 610 ms. The new figure is the more truthful one.
 - Improving it further (for example by sending the first forecast with the page) is listed under future work.
-- Numbers from CI runners will differ from this local machine. The CI job writes its own table to the job summary.
+- Numbers from CI runners differ from this local machine, which is why the CI figures are listed below. They are the ones to quote.
+
+### The same run on GitHub's CI runner (2026-12-03, median of 3, same settings)
+
+| Page | Performance | Accessibility | Best practices | FCP | LCP | TBT | CLS | Transfer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dashboard | 95 | 100 | 100 | 607 ms | 2982 ms | 50 ms | 0.000 | 289 kB |
+| Planner | 96 | 100 | 100 | 603 ms | 2809 ms | 25 ms | 0.000 | 285 kB |
+| Accuracy | 96 | 100 | 100 | 606 ms | 2821 ms | 29 ms | 0.000 | 285 kB |
