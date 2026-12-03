@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -63,3 +63,112 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test -- --no-watch --coverage
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: web/coverage/web/clover.xml
+
+  e2e:
+    name: End-to-end (Playwright and Lighthouse)
+    runs-on: ubuntu-latest
+    # The real stack in a real browser: built Angular app, served by the API, reading SQL Server.
+    # Only the NESO API is replaced by a local stub with fixed numbers (ADR 0007).
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Ci-only-Passw0rd!"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci-only-Passw0rd!' -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # A throwaway database in a throwaway container, not a secret.
+      E2E_SQL: "Server=localhost,1433;Database=CarbonAwareE2E;User Id=sa;Password=Ci-only-Passw0rd!;TrustServerCertificate=True"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            e2e/package-lock.json
+      - name: Build the Angular app
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - name: Install end-to-end test tools
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Test the NESO stub
+        working-directory: e2e
+        run: npm run test:stub
+      - name: Playwright tests
+        working-directory: e2e
+        run: npm run e2e
+      - name: Lighthouse page load
+        working-directory: e2e
+        run: |
+          npm run perf
+          cat perf-results/lighthouse.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+      - name: Upload Lighthouse results
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: e2e/perf-results
+
+  coverage:
+    name: Coverage summary
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    permissions:
+      contents: write # only used to publish the badge files to the "badges" branch, on main
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: reports/backend
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-coverage
+          path: reports/frontend
+      - name: Test the coverage tool
+        run: node --test tools/coverage/
+      - name: Summarise coverage
+        run: node tools/coverage/cli.mjs reports/backend reports/frontend/clover.xml badges-out >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish badges
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: badges-out
+        run: |
+          git init -q
+          git checkout -q -b badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "chore: update coverage badges"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" badges
